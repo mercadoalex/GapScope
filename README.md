@@ -81,3 +81,8 @@ make demo
 
 Linux kernel with BTF (`/sys/kernel/btf/vmlinux`), clang, libbpf headers, `bpftool`,
 and a privileged DaemonSet with `hostPID`.
+
+## License
+
+- Go code, docs and brand assets: [Apache License 2.0](LICENSE).
+- eBPF program (`bpf/`): [GPL-2.0-only](LICENSES/GPL-2.0-only.txt). The kernel requires BPF programs that use GPL-only helpers to be GPL-compatible, so this file is licensed separately (the same split Cilium uses).
