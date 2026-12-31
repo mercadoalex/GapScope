@@ -16,7 +16,12 @@ inference-perf tells you *what* got slower in a stage, GapScope aims to tell you
 | eBPF program (`bpf/gapscope.bpf.c`) | Written, **not yet compiled or run** (needs Linux + BTF) |
 | Go agent that loads the BPF object, converts timestamps, maps cgroup to pod/GPU | **Not written** |
 | inference-perf report adapter | **Not written** (the analyzer takes an explicit `stages.json`) |
-| Helm chart (`deploy/helm/gapscope`) | Skeleton, not linted, image not published |
+| Helm chart (`deploy/helm/gapscope`) | Skeleton; `helm lint` and `helm template` pass, not deployed, image not published |
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): detailed design, data model, algorithm, security, roadmap, ADRs.
+- [Overview for stakeholders](docs/OVERVIEW_FOR_STAKEHOLDERS.md): non-technical summary, status, risks, FAQ.
 
 ## Try it (any OS, no GPU)
 
