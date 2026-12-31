@@ -1,6 +1,16 @@
-# GapScope
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/gapscope-mascot-dark.svg">
+    <img src="docs/assets/gapscope-mascot.svg" alt="GapScope mascot: a camel-bee wearing scope goggles inside a hexagon" width="220">
+  </picture>
+</p>
 
-**The Gap Between Your GPU and Your Code.**
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/gapscope-wordmark-dark.svg">
+    <img src="docs/assets/gapscope-wordmark.svg" alt="GapScope: The Gap Between Your GPU and Your Code" width="420">
+  </picture>
+</h1>
 
 GapScope is an eBPF-based, Kubernetes-native tool that finds host-side idle gaps in
 CUDA kernel submission and attributes them to a benchmark stage, pod and GPU. It is
