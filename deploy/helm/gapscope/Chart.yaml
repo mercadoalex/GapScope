@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gapscope
+description: GapScope agent DaemonSet (eBPF CUDA launch-gap profiler)
+type: application
+version: 0.0.1
+appVersion: "0.0.1"

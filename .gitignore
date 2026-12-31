@@ -1,0 +1,4 @@
+/bin/
+/out/
+bpf/vmlinux.h
+bpf/*.o

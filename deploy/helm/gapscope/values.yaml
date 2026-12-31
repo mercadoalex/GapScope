@@ -1,0 +1,12 @@
+# The agent image is not published yet; build and push your own.
+image:
+  repository: ghcr.io/mercadoalex/gapscope
+  tag: "0.0.1"
+
+# Schedule only on GPU nodes (GKE and the NVIDIA GPU Operator both set labels like these).
+nodeSelector: {}
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
