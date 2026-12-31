@@ -2,3 +2,5 @@
 /out/
 bpf/vmlinux.h
 bpf/*.o
+/brand/fonts/
+/brand/preview/
