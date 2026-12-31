@@ -130,6 +130,89 @@ External actors and interfaces:
 
 ## 5. High-level architecture
 
+### 5.1 End-to-end overview
+
+Single view of every component and how data flows between them. Colors show status:
+green is implemented and tested, amber is written but unverified, grey dashed is planned.
+
+```mermaid
+flowchart TB
+    subgraph LG["Load generation (existing)"]
+        IP["inference-perf<br/>staged load"]
+    end
+
+    subgraph NODE["GPU node (Linux, BTF)"]
+        direction TB
+        subgraph WL["Workload pods"]
+            MS["Model server<br/>vLLM / SGLang / TGI"]
+        end
+        subgraph CU["NVIDIA stack"]
+            LIB["CUDA runtime / driver<br/>libcudart, libcuda"]
+            GPU["GPU device"]
+        end
+        subgraph KERN["Kernel"]
+            UP["uprobes / uretprobes"]
+            BPFP["eBPF programs<br/>gapscope.bpf.c"]
+            RB[("Ring buffer")]
+        end
+        subgraph AGENT["GapScope agent (DaemonSet)"]
+            LOAD["Loader and attacher<br/>cilium/ebpf"]
+            RD["Ring buffer reader"]
+            ENR["Enrichment<br/>time, pod, GPU"]
+            SNK["Sinks<br/>JSONL, metrics"]
+        end
+        MS --> LIB --> GPU
+        LIB -. "calls observed" .-> UP --> BPFP --> RB
+        LOAD -. "loads and attaches" .-> BPFP
+        RB --> RD --> ENR --> SNK
+    end
+
+    subgraph META["Cluster metadata"]
+        KAPI["Kubernetes API / kubelet<br/>PodResources"]
+    end
+
+    subgraph ANALYSIS["Analysis (any OS)"]
+        EVF[("events.jsonl")]
+        STF[("stages.json")]
+        ADP["inference-perf adapter"]
+        CLI["gapscope analyze"]
+        RES[("Per-stage results JSON")]
+        RPT["HTML report"]
+    end
+
+    subgraph OBS["Observability"]
+        PROM["Prometheus / Grafana"]
+    end
+
+    IP -- "HTTP load" --> MS
+    IP -- "stage reports" --> ADP --> STF
+    KAPI --> ENR
+    SNK --> EVF
+    SNK --> PROM
+    EVF --> CLI
+    STF --> CLI
+    CLI --> RES --> RPT
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    classDef draft fill:#fff3cd,stroke:#d39e00,color:#000
+    classDef planned fill:#f0f0f0,stroke:#888,stroke-dasharray: 5 5,color:#000
+    classDef external fill:#e7f1ff,stroke:#2f6fdb,color:#000
+
+    class CLI,EVF,STF,RES done
+    class BPFP draft
+    class LOAD,RD,ENR,SNK,ADP,RPT,PROM planned
+    class IP,MS,LIB,GPU,KAPI,UP,RB external
+```
+
+| Color | Meaning | Components |
+|---|---|---|
+| Green | Implemented and unit-tested | `gapscope analyze`, `events.jsonl`, `stages.json`, results JSON |
+| Amber | Written, not yet compiled or run | eBPF programs |
+| Grey dashed | Planned | Agent (loader, reader, enrichment, sinks), inference-perf adapter, HTML report, Prometheus export |
+| Blue | External or kernel-provided; not built by GapScope | inference-perf, model server, CUDA libraries, GPU, Kubernetes API, uprobe mechanism, ring buffer |
+
+### 5.2 Collection and analysis halves
+
 GapScope has two halves that meet at a file format.
 
 ```mermaid
